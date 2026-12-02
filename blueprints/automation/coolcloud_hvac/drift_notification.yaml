@@ -1,0 +1,69 @@
+blueprint:
+  name: CoolCloud HVAC - settings drift notification
+  description: >-
+    Creates a persistent notification when the board's settings differ from the saved baseline, and dismisses it
+    only after the settings are verified to match again (a stale or unreadable reading never dismisses it).
+  domain: automation
+  input:
+    drift_alert:
+      name: Settings Drift Alert
+      selector:
+        entity:
+          filter:
+            - integration: coolcloud_hvac
+              domain: binary_sensor
+    drift_sensor:
+      name: Settings Drift sensor
+      selector:
+        entity:
+          filter:
+            - integration: coolcloud_hvac
+              domain: sensor
+    delay:
+      name: Delay before notifying
+      default:
+        minutes: 2
+      selector:
+        duration:
+
+mode: single
+variables:
+  alert: !input drift_alert
+  sensor: !input drift_sensor
+
+triggers:
+  - trigger: state
+    entity_id: !input drift_alert
+    from: "off"
+    to: "on"
+    for: !input delay
+    id: drifted
+  - trigger: state
+    entity_id: !input drift_alert
+    from: "on"
+    to: "off"
+    id: cleared
+
+actions:
+  - choose:
+      - conditions:
+          - condition: trigger
+            id: drifted
+        sequence:
+          - action: persistent_notification.create
+            data:
+              notification_id: "coolcloud_hvac_drift_{{ alert.split('.')[1] }}"
+              title: HVAC settings differ from baseline
+              message: >-
+                {{ state_attr(sensor, 'drift_count') }} setting(s) differ from the saved baseline:
+                {{ state_attr(sensor, 'drift_text') }}.
+                If this was deliberate, press "Accept Current Settings as Baseline".
+      - conditions:
+          - condition: trigger
+            id: cleared
+          - condition: template
+            value_template: "{{ states(sensor) == 'OK' }}"
+        sequence:
+          - action: persistent_notification.dismiss
+            data:
+              notification_id: "coolcloud_hvac_drift_{{ alert.split('.')[1] }}"

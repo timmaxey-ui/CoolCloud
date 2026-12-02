@@ -1,0 +1,149 @@
+esphome:
+  name: furnace-ble-proxy
+esp32:
+  board: esp32dev
+  framework:
+    type: esp-idf
+logger:
+  level: INFO
+  baud_rate: 0
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  power_save_mode: none
+api:
+  # Uncomment only when enabling fan_run_control below.
+  # custom_services: true
+  encryption:
+    key: !secret furnace_api_key
+ota:
+  - platform: esphome
+    password: !secret furnace_ota_password
+esp32_ble:
+  max_connections: 1
+esp32_ble_tracker:
+  id: native_tracker
+  scan_parameters:
+    interval: 320ms
+    window: 20ms
+    active: true
+external_components:
+  - source:
+      type: local
+      path: components
+    components: [goodman_ble]
+ble_client:
+  - id: native_furnace_client
+    mac_address: 00:00:00:00:00:00  # TODO: BLE MAC address of your furnace (find it with a BLE scanner)
+    auto_connect: true
+goodman_ble:
+  id: native_goodman
+  ble_client_id: native_furnace_client
+  tracker_id: native_tracker
+  board_code: !secret furnace_board_code  # 3-digit illuminated code on the indoor control board (sight glass)
+  # expected_model: GMVC80  # optional prefix/model guard; empty accepts any CoolCloud indoor model
+  probe_count: 0
+  fan_run_control: false  # opt-in, exact GMVC801005CNAD only; requires api.custom_services: true
+  setting_write_control: false  # opt-in, exact GMVC801005CNAD only; requires api.custom_services: true
+  notifications:
+    name: Native Goodman Notifications
+  complete_frames:
+    name: Native Goodman Complete Frames
+  incomplete_frames:
+    name: Native Goodman Invalid or Incomplete Frames
+  long_success:
+    name: Native Goodman Long Read Successes
+  long_fail:
+    name: Native Goodman Long Read Failures
+  last_long_notifications:
+    name: Native Goodman Last Long Notification Count
+  last_response_bytes:
+    name: Native Goodman Last Response Bytes
+  buffer_overflows:
+    name: Native Goodman Buffer Overflows
+  probe_attempts:
+    name: Native Goodman Probe Attempts
+  airflow:
+    name: Native Goodman Airflow
+  heat_demand:
+    name: Native Goodman Heat Demand
+  board_temperature:
+    name: Native Goodman Board Temperature
+  status_age:
+    name: Native Goodman Status Age
+  fault_age:
+    name: Native Goodman Fault Age
+  free_heap:
+    name: Native Goodman Free Heap
+  mtu:
+    name: Native Goodman Negotiated MTU
+  read_retries:
+    name: Native Goodman Read Retries
+  recovered_reads:
+    name: Native Goodman Recovered Reads
+  exhausted_reads:
+    name: Native Goodman Exhausted Reads
+  link_status:
+    name: Native Goodman Link Status
+  mode:
+    name: Native Goodman Operating Mode
+  active_faults:
+    name: Native Goodman Active Faults
+  fault_history:
+    name: Native Goodman Fault History
+  model:
+    name: Native Goodman Model
+  ac_unit_tonnage:
+    name: Native Goodman AC Unit Tonnage
+  gas_heat_high_stage_airflow:
+    name: Native Goodman Gas Heat High Stage Airflow
+  gas_heat_low_stage_airflow:
+    name: Native Goodman Gas Heat Low Stage Airflow
+  constant_fan_airflow:
+    name: Native Goodman Constant Fan Airflow
+  gas_heat_airflow_trim:
+    name: Native Goodman Gas Heat Airflow Trim
+  gas_heat_blower_on_delay:
+    name: Native Goodman Gas Heat Blower On Delay
+  gas_heat_blower_off_delay:
+    name: Native Goodman Gas Heat Blower Off Delay
+  cooling_blower_on_delay:
+    name: Native Goodman Cooling Blower On Delay
+  cooling_blower_off_delay:
+    name: Native Goodman Cooling Blower Off Delay
+  cooling_low_stage_multiplier:
+    name: Native Goodman Cooling Low Stage Multiplier
+  cooling_trim_factor:
+    name: Native Goodman Cooling Trim Factor
+  compressor_heat_lockout:
+    name: Native Goodman Compressor Heat Lockout
+  setpoint_satisfy_rate:
+    name: Native Goodman Setpoint Satisfy Rate
+  target_cooling_rate:
+    name: Native Goodman Target Cooling Rate
+  target_heating_rate:
+    name: Native Goodman Target Heating Rate
+  settings_age:
+    name: Native Goodman Settings Age
+  control_algorithm:
+    name: Native Goodman Control Algorithm
+  ac_outdoor_unit_type:
+    name: Native Goodman AC Outdoor Unit Type
+  cooling_airflow_profile:
+    name: Native Goodman Cooling Airflow Profile
+  gas_heat_stage_during_defrost:
+    name: Native Goodman Gas Heat Stage During Defrost
+  fan_run_status:
+    name: Native Goodman Fan Run Status
+  setting_write_status:
+    name: Native Goodman Setting Write Status
+switch:
+  - platform: template
+    name: Native Goodman Enable
+    id: native_enable
+    lambda: return id(native_goodman).is_enabled();
+    restore_mode: ALWAYS_OFF
+    turn_on_action:
+      - lambda: id(native_goodman).set_enabled(true);
+    turn_off_action:
+      - lambda: id(native_goodman).set_enabled(false);

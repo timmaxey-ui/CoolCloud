@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+secrets.yaml
+.esphome/
+*.bin
+*.elf
+.venv/

@@ -1,0 +1,30 @@
+start_fan_run:
+  name: Start timed blower fan run
+  description: Start a direct ECM blower fan run with explicit speed percentage and duration.
+  target:
+    entity:
+      integration: coolcloud_hvac
+      domain: fan
+  fields:
+    percentage:
+      name: Speed percentage
+      description: Blower airflow target percentage (20-100%, 5% steps).
+      required: false
+      example: 30
+      selector:
+        number:
+          min: 20
+          max: 100
+          step: 5
+          unit_of_measurement: "%"
+    duration:
+      name: Duration
+      description: Run duration in minutes (1-30 min).
+      required: false
+      example: 10
+      selector:
+        number:
+          min: 1
+          max: 30
+          step: 1
+          unit_of_measurement: "min"

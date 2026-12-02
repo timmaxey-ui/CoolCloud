@@ -1,0 +1,37 @@
+{
+  "profile_id": "_default",
+  "name": "Generic CoolCloud HVAC Equipment",
+  "brand": "Daikin / Goodman / Amana",
+  "model_prefixes": [],
+  "capabilities": {
+    "gas_heat": false,
+    "cooling": false,
+    "fan_run": false
+  },
+  "fan_run": {
+    "min_percent": 20,
+    "max_percent": 100,
+    "step_percent": 5,
+    "min_minutes": 1,
+    "max_minutes": 30,
+    "default_minutes": 10
+  },
+  "modes": {
+    "1": "Idle/Off",
+    "2": "Constant Fan",
+    "3": "Cooling",
+    "4": "Heating",
+    "5": "Defrost",
+    "48": "1st Stage Gas Heat",
+    "49": "2nd Stage Gas Heat"
+  },
+  "parameters": {},
+  "fault_codes": {
+    "d0": "Data Not on Control (No Shared Data)",
+    "d1": "Invalid Data on Control",
+    "d4": "Invalid Memory Card Data",
+    "b3": "Blower Motor Outside Limits",
+    "E2": "Low-Stage Pressure Switch Open",
+    "E5": "Open Fuse / 24VAC Short Circuit"
+  }
+}

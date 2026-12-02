@@ -1,0 +1,46 @@
+name: Validate
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - name: Python tests and profile validation
+        run: |
+          python3 -m pip install pyyaml
+          python3 -I -m unittest discover -s tests -v
+          python3 scripts/validate_profiles.py
+      - name: Firmware host tests
+        working-directory: firmware/esphome
+        run: |
+          set -e
+          build() { g++ -std=c++17 -Wall -Wextra -Werror "$@" -o /tmp/t && /tmp/t; }
+          build -I components/goodman_ble -I tests tests/test_protocol.cpp
+          build -Wno-unused-parameter -I tests/host-test -I components/goodman_ble -I tests components/goodman_ble/goodman_ble.cpp tests/host-test/test_retry.cpp
+          build -I components/goodman_ble -I tests tests/test_fan_run.cpp
+          build -Wno-unused-parameter -DUSE_API_CUSTOM_SERVICES -DUSE_API_USER_DEFINED_ACTIONS -I tests/host-test -I components/goodman_ble -I tests components/goodman_ble/goodman_ble.cpp tests/host-test/test_fan_component.cpp
+          build -I components/goodman_ble -I tests tests/test_setting_write.cpp
+          build -Wno-unused-parameter -DUSE_API_CUSTOM_SERVICES -DUSE_API_USER_DEFINED_ACTIONS -I tests/host-test -I components/goodman_ble -I tests components/goodman_ble/goodman_ble.cpp tests/host-test/test_setting_component.cpp
+  hassfest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: home-assistant/actions/hassfest@master
+  hacs:
+    # The HACS action can only validate public repositories; it runs once this repo is public.
+    if: ${{ !github.event.repository.private }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: hacs/action@main
+        with:
+          category: integration
+          # Custom HACS repository: skip home-assistant/brands check until submitted to default store.
+          ignore: brands

@@ -1,0 +1,44 @@
+blueprint:
+  name: CoolCloud HVAC - fault history changed
+  description: >-
+    Creates a persistent notification when the equipment's stored fault history changes
+    (new fault code, or history cleared). Triggered by the `coolcloud_hvac_fault_changed` event
+    fired by the CoolCloud HVAC integration.
+  domain: automation
+  input:
+    esphome_prefix:
+      name: ESPHome entity prefix (optional)
+      description: >-
+        Only react to this receiver, e.g. `furnace_ble_proxy_native_goodman`. Leave blank to react to every
+        CoolCloud HVAC device.
+      default: ""
+      selector:
+        text:
+    notification_title:
+      name: Notification title
+      default: HVAC fault history changed
+      selector:
+        text:
+
+mode: queued
+variables:
+  prefix_filter: !input esphome_prefix
+  title: !input notification_title
+
+triggers:
+  - trigger: event
+    event_type: coolcloud_hvac_fault_changed
+
+conditions:
+  - condition: template
+    value_template: "{{ prefix_filter | trim == '' or trigger.event.data.esphome_prefix == prefix_filter | trim }}"
+
+actions:
+  - action: persistent_notification.create
+    data:
+      notification_id: "coolcloud_hvac_fault_{{ trigger.event.data.esphome_prefix }}"
+      title: "{{ title }}"
+      message: >-
+        {% set d = trigger.event.data %}
+        {% if d.last_new %}New fault(s): {{ d.last_new | join(', ') }}{% elif not d.fault_list %}Fault history cleared{% else %}Fault history changed{% endif %}.
+        Board list, newest first: {{ (d.fault_list or []) | join(', ') or 'empty' }}.

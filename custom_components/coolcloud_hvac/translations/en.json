@@ -1,0 +1,54 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Configure CoolCloud HVAC",
+        "description": "Connect to an ESPHome receiver running the goodman_ble component (a CoolCloud-compatible Goodman / Daikin / Amana BLE furnace or air handler). The entity prefix is the part of its sensor entity IDs before the suffix, e.g. `furnace_ble_proxy_native_goodman` for `sensor.furnace_ble_proxy_native_goodman_airflow`.",
+        "data": {
+          "esphome_prefix": "ESPHome entity prefix",
+          "esphome_service_prefix": "ESPHome device name for services (optional; auto-derived if blank)",
+          "model_override": "Equipment model profile"
+        },
+        "data_description": {
+          "esphome_service_prefix": "ESPHome device name with dashes as underscores, e.g. `furnace_ble_proxy` for the service `esphome.furnace_ble_proxy_goodman_fan_run_start`. Leave blank unless the automatic name is wrong."
+        }
+      }
+    },
+    "error": {
+      "esphome_not_found": "No ESPHome entities were found with that prefix. Check the prefix and that the receiver is online.",
+      "missing_entities": "Some required receiver entities are missing: {missing}",
+      "service_prefix_not_found": "No ESPHome goodman_* service was found for that device name. Check the name, and that the firmware has fan_run_control or setting_write_control enabled."
+    },
+    "abort": {
+      "already_configured": "This ESPHome receiver is already configured."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "CoolCloud HVAC options",
+        "description": "Adjust the equipment profile or the ESPHome service device name.",
+        "data": {
+          "model_override": "Equipment model profile",
+          "esphome_service_prefix": "ESPHome device name for services (blank = auto)"
+        }
+      }
+    }
+  },
+  "services": {
+    "start_fan_run": {
+      "name": "Start timed blower fan run",
+      "description": "Start a direct ECM blower fan run with an explicit speed and duration. Requires a firmware built with fan_run_control and an idle furnace.",
+      "fields": {
+        "percentage": {
+          "name": "Speed percentage",
+          "description": "Blower airflow target (20-100 %, 5 % steps)."
+        },
+        "duration": {
+          "name": "Duration",
+          "description": "Run duration in minutes (1-30)."
+        }
+      }
+    }
+  }
+}

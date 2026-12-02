@@ -1,0 +1,12 @@
+{
+  "domain": "coolcloud_hvac",
+  "name": "CoolCloud HVAC",
+  "after_dependencies": ["esphome"],
+  "codeowners": ["@timmaxey-ui"],
+  "config_flow": true,
+  "documentation": "https://github.com/timmaxey-ui/CoolCloud",
+  "integration_type": "device",
+  "iot_class": "local_push",
+  "issue_tracker": "https://github.com/timmaxey-ui/CoolCloud/issues",
+  "version": "1.0.0"
+}
